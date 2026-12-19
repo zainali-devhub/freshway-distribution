@@ -99,7 +99,6 @@ export function TradeOrderDesk({ settings, data }: TradeOrderDeskProps) {
   const [submittedRef, setSubmittedRef] = React.useState<string | null>(null)
   const [submitMeta, setSubmitMeta] = React.useState<{
     savedToDb: boolean
-    emailSent: boolean
   } | null>(null)
   const [submitted, setSubmitted] = React.useState(false)
   const [copied, setCopied] = React.useState(false)
@@ -204,11 +203,9 @@ export function TradeOrderDesk({ settings, data }: TradeOrderDeskProps) {
       if (res.ok) {
         const data = (await res.json()) as {
           savedToDb?: boolean
-          emailSent?: boolean
         }
         setSubmitMeta({
           savedToDb: Boolean(data.savedToDb),
-          emailSent: Boolean(data.emailSent),
         })
       } else {
         setSubmitMeta(null)
@@ -541,11 +538,9 @@ export function TradeOrderDesk({ settings, data }: TradeOrderDeskProps) {
                   {submittedRef ? ` (${submittedRef})` : ""}
                 </p>
                 <p className="text-muted-foreground">
-                  {submitMeta?.emailSent
-                    ? "Your trade order brief has been recorded and forwarded to our Birmingham dispatch desk."
-                    : submitMeta?.savedToDb
-                      ? "Saved securely to our Birmingham trade desk system."
-                      : "Your structured brief is ready in the Order Summary panel."}{" "}
+                  {submitMeta?.savedToDb
+                    ? "Your trade order brief has been saved securely to our Birmingham trade desk portal for review."
+                    : "Your structured brief is ready in the Order Summary panel."}{" "}
                   Use{" "}
                   <span className="font-medium text-foreground">Copy Summary Text</span>{" "}
                   or{" "}
