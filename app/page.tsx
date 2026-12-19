@@ -1,19 +1,54 @@
-import { Button } from "@/components/ui/button"
+import type { Metadata } from "next"
 
-export default function Page() {
+import { BirminghamHubDossier } from "@/components/sections/home/birmingham-hub-dossier"
+import { ChannelSplitAccordion } from "@/components/sections/home/channel-split-accordion"
+import { DepartmentMosaic } from "@/components/sections/home/department-mosaic"
+import { DispatchCtaBand } from "@/components/sections/home/dispatch-cta-band"
+import { FreshwayHero } from "@/components/sections/home/freshway-hero"
+import { HorizontalOrderFlow } from "@/components/sections/home/horizontal-order-flow"
+import { TradeMetricsStrip } from "@/components/sections/home/trade-metrics-strip"
+import { getCmsSnapshot } from "@/lib/cms/db"
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await getCmsSnapshot()
+  const page = pages.find((p) => p.slug === "/")
+  return page
+    ? { title: page.metaTitle, description: page.metaDescription }
+    : {}
+}
+
+export default async function HomePage() {
+  const { settings, sections } = await getCmsSnapshot()
+
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <main>
+      {sections["home.hero"]?.visible !== false && (
+        <FreshwayHero data={sections["home.hero"]?.data} settings={settings} />
+      )}
+      {sections["home.metrics"]?.visible !== false && (
+        <TradeMetricsStrip data={sections["home.metrics"]?.data} />
+      )}
+      {sections["home.mosaic"]?.visible !== false && (
+        <DepartmentMosaic data={sections["home.mosaic"]?.data} />
+      )}
+      {sections["home.flow"]?.visible !== false && (
+        <HorizontalOrderFlow data={sections["home.flow"]?.data} />
+      )}
+      {sections["home.channels"]?.visible !== false && (
+        <ChannelSplitAccordion data={sections["home.channels"]?.data} />
+      )}
+      {sections["home.dossier"]?.visible !== false && (
+        <BirminghamHubDossier
+          data={sections["home.dossier"]?.data}
+          settings={settings}
+        />
+      )}
+      {sections["home.cta"]?.visible !== false && (
+        <DispatchCtaBand
+          data={sections["home.cta"]?.data}
+          settings={settings}
+        />
+      )}
+    </main>
   )
 }
